@@ -1,19 +1,31 @@
-console.log("Test123")
-
 var dropdowns = {}
-
+const dropdownKeys = ["generation-state", "emission-states", "emission-types", "emission-fuel-state", "emission-fuel-type"]
 
 window.addEventListener("load", (event) => {
-    document.getElementById("generation-state").addEventListener("change", generationSet)
-    dropdowns["generation-state"] = new Choices('#generation-state', {
-        removeItemButton: true,   // adds an "x" on each selected chip
-        searchEnabled: true,
-        placeholderValue: 'Select a state',
-        searchPlaceholderValue: 'Type to search',
+    dropdownKeys.forEach((value) => {
+        dropdowns[value] = new Choices(`#${value}`, {
+            removeItemButton: true,   // adds an "x" on each selected chip
+            searchEnabled: true,
+            placeholderValue: 'Select a state',
+            searchPlaceholderValue: 'Type to search',
+        })
     })
-    generationSet()
     
+    document.getElementById("generation-state").addEventListener("change", generationSet)
+
+    document.getElementById("emission-states").addEventListener("change", emissionTotalsSet)
+    document.getElementById("emission-types").addEventListener("change", emissionTotalsSet)
+
+    document.getElementById("emission-fuel-state").addEventListener("change", emissionFuelSet)
+    document.getElementById("emission-fuel-type").addEventListener("change", emissionFuelSet)
+    setInitial()
 })
+
+function setInitial() {
+    generationSet()
+    emissionTotalsSet()
+    emissionFuelSet()
+}
 
 function getOptions(id){
     return dropdowns[id].getValue(true)
@@ -33,7 +45,6 @@ function generationSet() {
                 cleanedData.push(element)
             }
         });
-        console.log(cleanedData)
         generationGraph(cleanedData)
     })
     document.getElementById("generation-state-name").innerHTML = option
@@ -133,4 +144,28 @@ function generationGraph(data) {
     }
 
     return svg.node();
+}
+
+function emissionTotalsSet() {
+    var optionState = getOptions("emission-states")
+    var optionType = getOptions("emission-types")
+    // Add data reading and graph
+    // Sets the graph title to the relevant state
+    var strOptionsState = ""
+    optionState.forEach((val, index) => {
+        if (index != 0) {
+            strOptionsState += ", "
+        }
+        strOptionsState += val
+    })
+    document.getElementById("emission-states-name").innerHTML = strOptionsState
+}
+
+function emissionFuelSet() {
+    var optionState = getOptions("emission-fuel-state")
+    var optionType = getOptions("emission-fuel-type")
+    // Add data reading and graph
+    
+    document.getElementById("emission-fuel-name").innerHTML = optionState
+
 }
