@@ -1,5 +1,5 @@
 var dropdowns = {}
-const dropdownKeys = ["generation-state", "emission-states", "emission-types", "emission-fuel-state", "emission-fuel-type"]
+const dropdownKeys = ["generation-state", "emission-states", "emission-types", "emission-fuel-state", "emission-fuel-type", "emission-fuel-pollute"]
 
 window.addEventListener("load", (event) => {
     dropdownKeys.forEach((value) => {
@@ -18,6 +18,7 @@ window.addEventListener("load", (event) => {
 
     document.getElementById("emission-fuel-state").addEventListener("change", emissionFuelSet)
     document.getElementById("emission-fuel-type").addEventListener("change", emissionFuelSet)
+    document.getElementById("emission-fuel-pollute").addEventListener("change", emissionFuelSet)
     setInitial()
 })
 
@@ -163,9 +164,162 @@ function emissionTotalsSet() {
 
 function emissionFuelSet() {
     var optionState = getOptions("emission-fuel-state")
-    var optionType = getOptions("emission-fuel-type")
+    var optionPollute = getOptions("emission-fuel-pollute")
+    var optionTypes = getOptions("emission-fuel-type")
+    d3.csv("Files/emissions_by_state_cleaned.csv", d => ({
+        period: +d.period,
+        state:d.stateid,
+        pollutant:d.pollutant,
+        Coal: +d.Coal,
+        "Natural Gas": +d.Gas,
+        Petroleum: +d.Petroleum,
+        Other: +d.Other,
+        Total: +d.Total
+    })).then( (data) => {
+        var cleanedData = []
+        data.forEach(element => {
+            if (optionState == element.state && optionPollute == element.pollutant) {
+                cleanedData.push(element)
+            }
+        });
+        emissionFuelGraph(optionState, cleanedData, optionTypes)
+    })
     // Add data reading and graph
     
-    document.getElementById("emission-fuel-name").innerHTML = optionState
+    // document.getElementById("emission-fuel-name").innerHTML = optionState
 
+}
+
+function emissionFuelGraph(state, rawData, sources) {
+    d3.select("#emission-fuel-chart").selectAll("*").remove()
+    
+    const keys = sources;   // <- your column names
+
+    const width = 928, height = 500;
+    const marginTop = 70, marginRight = 30, marginBottom = 30, marginLeft = 60;
+
+    // Clean the data
+    const data = rawData
+        .map(d => {
+            const row = { period: +d.period };
+            keys.forEach(k => row[k] = +d[k]);
+            return row;
+        })
+        .filter(d => Number.isFinite(d.period))
+        .sort((a, b) => a.period - b.period);
+
+    // Scales
+    const x = d3.scaleLinear(d3.extent(data, d => d.period), [marginLeft, width - marginRight]);
+    const y = d3.scaleLinear(
+        [0, d3.max(data, d => d3.max(keys, k => d[k]))],   // max across ALL series
+        [height - marginBottom, marginTop]
+    );
+    const color = d3.scaleOrdinal(keys, d3.schemeTableau10);
+
+    const formatValue = v => v.toLocaleString("en", { maximumFractionDigits: 2 });
+
+    const svg = d3.select("#emission-fuel-chart")
+        .append("svg")
+        .attr("viewBox", [0, 0, width, height])
+        .attr("width", width)
+        .attr("height", height)
+        .attr("style", "max-width: 100%; height: auto; font: 10px sans-serif;")
+        .style("-webkit-tap-highlight-color", "transparent")
+        .style("overflow", "visible")
+        .on("pointerenter pointermove", pointermoved)
+        .on("pointerleave", pointerleft)
+        .on("touchstart", event => event.preventDefault());
+
+    // Title
+    svg.append("text")
+        .attr("x", width / 2).attr("y", 24)
+        .attr("text-anchor", "middle")
+        .attr("font-size", 18).attr("font-weight", "bold")
+        .attr("fill", "currentColor")
+        .text(`${state} Emissions by Fuel Source (Thousand Metric Tons)`);
+
+    // Axes
+    svg.append("g")
+        .attr("transform", `translate(0,${height - marginBottom})`)
+        .call(d3.axisBottom(x).ticks(width / 80).tickFormat(d3.format("d")).tickSizeOuter(0));
+
+    svg.append("g")
+        .attr("transform", `translate(${marginLeft},0)`)
+        .call(d3.axisLeft(y).ticks(height / 40).tickFormat(d => d3.format(".2~s")(d)))
+        .call(g => g.select(".domain").remove())
+        .call(g => g.selectAll(".tick line").clone()
+            .attr("x2", width - marginLeft - marginRight)
+            .attr("stroke-opacity", 0.1))
+        .call(g => g.append("text")
+            .attr("x", -marginLeft + 10).attr("y", marginTop - 12)
+            .attr("fill", "currentColor").attr("text-anchor", "start")
+            .text("↑ Emissions"));
+
+    // One line per series
+    svg.append("g")
+        .attr("fill", "none")
+        .attr("stroke-width", 1.5)
+        .selectAll("path")
+        .data(keys)
+        .join("path")
+        .attr("stroke", k => color(k))
+        .attr("d", k => d3.line().x(d => x(d.period)).y(d => y(d[k]))(data));
+
+    // Legend
+    const legend = svg.append("g").attr("transform", `translate(${marginLeft},40)`);
+    keys.forEach((k, i) => {
+        const g = legend.append("g").attr("transform", `translate(${i * 90},0)`);
+        g.append("rect").attr("width", 12).attr("height", 12).attr("fill", color(k));
+        g.append("text").attr("x", 18).attr("y", 10).attr("fill", "currentColor").text(k);
+    });
+
+    // Tooltip: vertical rule, a dot per series, and one box listing all values
+    const tooltip = svg.append("g").style("display", "none");
+    const rule = tooltip.append("line")
+        .attr("y1", marginTop).attr("y2", height - marginBottom)
+        .attr("stroke", "#999").attr("stroke-dasharray", "3,3");
+    const dots = tooltip.append("g");
+    const box = tooltip.append("g");
+    const rect = box.append("rect").attr("fill", "white").attr("stroke", "#999");
+    const text = box.append("text");
+
+    const bisect = d3.bisector(d => d.period).center;
+
+    function pointermoved(event) {
+        const i = bisect(data, x.invert(d3.pointer(event)[0]));
+        const d = data[i];
+        if (!d) return;
+
+        tooltip.style("display", null).attr("transform", `translate(${x(d.period)},0)`);
+
+        dots.selectAll("circle")
+            .data(keys)
+            .join("circle")
+            .attr("r", 4)
+            .attr("fill", k => color(k))
+            .attr("cy", k => y(d[k]));
+
+        text.selectAll("tspan")
+            .data([{ label: d.period, color: null }, ...keys.map(k => ({ label: `${k}: ${formatValue(d[k])}`, color: color(k) }))])
+            .join("tspan")
+            .attr("x", 0)
+            .attr("dy", (_, j) => j ? "1.2em" : 0)
+            .attr("font-weight", (_, j) => j ? null : "bold")
+            .attr("fill", t => t.color || "currentColor")
+            .text(t => t.label);
+
+        const bb = text.node().getBBox();
+        text.attr("transform", `translate(8,${marginTop + 8 - bb.y})`);
+        rect.attr("x", 0).attr("y", marginTop)
+            .attr("width", bb.width + 16).attr("height", bb.height + 16);
+
+        // flip to the left side near the right edge so it doesn't get clipped
+        box.attr("transform", x(d.period) > width / 2 ? `translate(${-bb.width - 28},0)` : "translate(12,0)");
+    }
+
+    function pointerleft() {
+        tooltip.style("display", "none");
+    }
+
+    return svg.node();
 }
