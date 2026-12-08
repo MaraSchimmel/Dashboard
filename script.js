@@ -6,7 +6,7 @@ window.addEventListener("load", (event) => {
         dropdowns[value] = new Choices(`#${value}`, {
             removeItemButton: true,   // adds an "x" on each selected chip
             searchEnabled: true,
-            placeholderValue: 'Select a state',
+            placeholderValue: 'Select an option',
             searchPlaceholderValue: 'Type to search',
         })
     })
@@ -54,7 +54,7 @@ function generationSet() {
 function generationGraph(data) {
     d3.select("#generation-chart").selectAll("*").remove()
     const width = 928, height = 500;
-    const marginTop = 20, marginRight = 30, marginBottom = 30, marginLeft = 70;
+    const marginTop = 20, marginRight = 30, marginBottom = 30, marginLeft = 80;
 
     data = [...data].sort((a, b) => a.period - b.period);
 
@@ -150,6 +150,30 @@ function generationGraph(data) {
 function emissionTotalsSet() {
     var optionState = getOptions("emission-states")
     var optionType = getOptions("emission-types")
+    d3.csv("Files/emissions_by_state_cleaned.csv", d => ({
+        period: +d.period,
+        state:d.stateid,
+        pollutant:d.pollutant,
+        rate:+d.emissionRate
+    })).then( (data) => {
+        // var cleanedArr = []
+        // for (var varState of optionState) {
+        //     for (var varType of optionType) {
+        var cleanedData = []
+        data.forEach(element => {
+            if (optionState.includes(element.state)  && optionType.includes(element.pollutant)) {
+                cleanedData.push(element)
+            }
+        });
+        //         cleanedArr.push({state:varState, type:varType, data:cleanedData})
+        //     }
+            
+        // }
+        console.log(cleanedData)
+        
+        emissionTotalGraph(cleanedData)
+    })
+    
     // Add data reading and graph
     // Sets the graph title to the relevant state
     var strOptionsState = ""
@@ -160,6 +184,68 @@ function emissionTotalsSet() {
         strOptionsState += val
     })
     document.getElementById("emission-states-name").innerHTML = strOptionsState
+}
+
+const palette = d3.schemeTableau10;
+const stateColors = {};
+
+function stateColor(state) {
+    if (!stateColors[state]) {
+        const used = Object.keys(stateColors).length;
+        stateColors[state] = palette[used % palette.length];
+    }
+    return stateColors[state];
+}
+
+function emissionTotalGraph(myData) {
+    // filtered = your CSV rows already filtered by state and pollutant
+    const pollutants = [...new Set(myData.map(d => d.pollutant))];
+    console.log(pollutants)
+    const grouped = d3.group(myData, d => d.pollutant, d => d.state);
+    console.log(grouped)
+
+    const traces = [];
+    pollutants.forEach((pollutant, i) => {
+        const axisNum = i + 1;                       // 1, 2, 3...
+        for (const [state, rows] of grouped.get(pollutant)) {
+            rows.sort((a, b) => a.period - b.period);
+            traces.push({
+                x: rows.map(d => d.period),
+                y: rows.map(d => d.rate),
+                type: 'scatter',
+                mode: 'lines',
+                name: state,
+                legendgroup: state,                  // same state toggles together across subplots
+                showlegend: i === 0,                 // only list each state once
+                xaxis: 'x' + (axisNum === 1 ? '' : axisNum),
+                yaxis: 'y' + (axisNum === 1 ? '' : axisNum),
+                line: { color: stateColor(state) }   // see below
+            });
+        }
+    });
+
+    const layout = {
+        grid: { rows: 1, columns: pollutants.length, pattern: 'independent' },
+        margin: { t: 60, r: 30, b: 60, l: 70 },
+        legend: { orientation: 'h', y: -0.2 },
+        hovermode: 'x unified',
+        annotations: pollutants.map((p, i) => ({
+            text: `<b>${p}</b>`,
+            x: (i + 0.5) / pollutants.length,        // centered over each subplot
+            y: 1.0,
+            xref: 'paper', yref: 'paper',
+            xanchor: 'center', yanchor: 'bottom',
+            showarrow: false
+        }))
+    };
+
+    pollutants.forEach((p, i) => {
+        const n = i + 1;
+        layout['xaxis' + (n === 1 ? '' : n)] = { tickformat: 'd' };
+        layout['yaxis' + (n === 1 ? '' : n)] = { rangemode: 'tozero', title: { text: 'Rate' } };
+    });
+
+    Plotly.newPlot('emission-states-chart', traces, layout, { responsive: true });   
 }
 
 function emissionFuelSet() {

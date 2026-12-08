@@ -1,0 +1,200 @@
+:root {
+  --bg: #f4f6fa;
+  --surface: #ffffff;
+  --text: #1c2333;
+  --muted: #6b7489;
+  --border: #e3e7ef;
+  --accent: #3b6cf6;
+  --accent-soft: #e8eefe;
+  --radius: 12px;
+  --shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 4px 16px rgba(16, 24, 40, .06);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f131c;
+    --surface: #181d29;
+    --text: #e8ecf5;
+    --muted: #939ab0;
+    --border: #2a3142;
+    --accent: #6c8cff;
+    --accent-soft: #232c4a;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4);
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* Smooth scrolling + offset for the sticky nav */
+html {
+  scroll-behavior: smooth;
+}
+section[id],
+.card[id] {
+  scroll-margin-top: 80px;   /* roughly the nav height + a little space */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+/* Sticky nav bar */
+.jump-nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  gap: 8px;
+  padding: 12px 24px;
+  overflow-x: auto;                 /* scrolls sideways on narrow screens */
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+}
+
+/* The links */
+.jump-nav a {
+  flex: 0 0 auto;
+  padding: 6px 14px;
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: .9rem;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background .15s, color .15s;
+}
+.jump-nav a:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.jump-nav a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.jump-nav a.active,
+.jump-nav a[aria-current="true"] {
+  background: var(--accent);
+  color: #fff;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+}
+
+/* Header */
+.dash-header {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 32px 24px 8px;
+}
+.dash-header h1 { margin: 0; font-size: 1.75rem; letter-spacing: -.01em; }
+.dash-header p  { margin: 4px 0 0; color: var(--muted); }
+
+/* Grid layout */
+.dash {
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 16px 24px 48px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+.card--wide { grid-column: 1 / -1; }
+
+@media (max-width: 520px) {
+  .dash { grid-template-columns: 1fr; padding: 12px; }
+}
+
+/* Cards */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px 24px 24px;
+  min-width: 0;            /* lets charts shrink inside grid */
+}
+.card__header h2 {
+  margin: 0 0 16px;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+/* Controls row */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 180px; }
+.field--grow { flex: 1 1 280px; }
+.field > span {
+  font-size: .75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: var(--muted);
+}
+
+/* Chart container */
+.chart { width: 100%; }
+.chart svg { display: block; width: 100%; height: auto; }
+.chart text { fill: var(--muted); }
+
+/* Choices.js theme overrides */
+.choices { margin-bottom: 0; }
+.choices__inner {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  min-height: 42px;
+  padding: 6px 10px;
+  font-size: .95rem;
+  color: var(--text);
+}
+.is-focused .choices__inner,
+.is-open .choices__inner {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.choices__input {
+  background: transparent;
+  color: var(--text);
+}
+.choices__list--dropdown,
+.choices__list[aria-expanded] {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  color: var(--text);
+}
+.choices__list--dropdown .choices__item--selectable.is-highlighted,
+.choices__list[aria-expanded] .choices__item--selectable.is-highlighted {
+  background: var(--accent-soft);
+}
+.choices__list--multiple .choices__item {
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: .8rem;
+  font-weight: 500;
+  color: #fff;
+}
+.choices__list--multiple .choices__item.is-highlighted {
+  background: var(--accent);
+  filter: brightness(.92);
+}
+.choices[data-type*="select-multiple"] .choices__button {
+  border-left: 1px solid rgba(255, 255, 255, .4);
+}
+.choices__placeholder { opacity: .6; }

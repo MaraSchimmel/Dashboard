@@ -1,4 +1,4 @@
-period,stateid,stateDescription,pollutant,unit,Coal,Gas,Petroleum,Other,Total,emission-rate,emission-rate-units
+period,stateid,stateDescription,pollutant,unit,Coal,Gas,Petroleum,Other,Total,emissionRate,emission-rate-units
 1990,AK,Alaska,CO2,thousand metric tons,1468.0,2403.0,338.0,0.0,4209.0,1654.0,pounds per megawatthour
 1990,AK,Alaska,SO2,thousand metric tons,14.02326171092,0.01088621688,3.72308617296,0.9842954428999999,18.74062235892,7.4,pounds per megawatthour
 1990,AK,Alaska,NOx,thousand metric tons,5.89035051682,5.5383628377,0.90355600104,0.22861055448,12.56178709478,4.9,pounds per megawatthour
