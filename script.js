@@ -156,19 +156,12 @@ function emissionTotalsSet() {
         pollutant:d.pollutant,
         rate:+d.emissionRate
     })).then( (data) => {
-        // var cleanedArr = []
-        // for (var varState of optionState) {
-        //     for (var varType of optionType) {
         var cleanedData = []
         data.forEach(element => {
             if (optionState.includes(element.state)  && optionType.includes(element.pollutant)) {
                 cleanedData.push(element)
             }
         });
-        //         cleanedArr.push({state:varState, type:varType, data:cleanedData})
-        //     }
-            
-        // }
         console.log(cleanedData)
         
         emissionTotalGraph(cleanedData)
@@ -198,7 +191,6 @@ function stateColor(state) {
 }
 
 function emissionTotalGraph(myData) {
-    // filtered = your CSV rows already filtered by state and pollutant
     const pollutants = [...new Set(myData.map(d => d.pollutant))];
     console.log(pollutants)
     const grouped = d3.group(myData, d => d.pollutant, d => d.state);
@@ -270,10 +262,6 @@ function emissionFuelSet() {
         });
         emissionFuelGraph(optionState, cleanedData, optionTypes)
     })
-    // Add data reading and graph
-    
-    // document.getElementById("emission-fuel-name").innerHTML = optionState
-
 }
 
 function emissionFuelGraph(state, rawData, sources) {
@@ -386,7 +374,7 @@ function emissionFuelGraph(state, rawData, sources) {
             .attr("cy", k => y(d[k]));
 
         text.selectAll("tspan")
-            .data([{ label: d.period, color: null }, ...keys.map(k => ({ label: `${k}: ${formatValue(d[k])}`, color: color(k) }))])
+            .data([{ label: d.period, color: "Black" }, ...keys.map(k => ({ label: `${k}: ${formatValue(d[k])}`, color: color(k) }))])
             .join("tspan")
             .attr("x", 0)
             .attr("dy", (_, j) => j ? "1.2em" : 0)
