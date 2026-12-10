@@ -1,5 +1,5 @@
 var dropdowns = {}
-const dropdownKeys = ["generation-state", "emission-states", "emission-types", "emission-fuel-state", "emission-fuel-type", "emission-fuel-pollute"]
+const dropdownKeys = ["generation-state", "emission-states", "emission-types", "emission-fuel-state", "emission-fuel-type", "emission-fuel-pollute", "capacity-total-state"]
 
 window.addEventListener("load", (event) => {
     dropdownKeys.forEach((value) => {
@@ -12,6 +12,8 @@ window.addEventListener("load", (event) => {
     })
     
     document.getElementById("generation-state").addEventListener("change", generationSet)
+
+    document.getElementById("capacity-total-state").addEventListener("change", capacityTotalsSet)
 
     document.getElementById("emission-states").addEventListener("change", emissionTotalsSet)
     document.getElementById("emission-types").addEventListener("change", emissionTotalsSet)
@@ -26,12 +28,14 @@ function setInitial() {
     generationSet()
     emissionTotalsSet()
     emissionFuelSet()
+    capacityTotalsSet()
 }
 
 function getOptions(id){
     return dropdowns[id].getValue(true)
 }
 
+// Set graphs
 function generationSet() {
     var option = getOptions("generation-state")
     d3.csv("Files/generation_by_state.csv", d => ({
@@ -51,100 +55,34 @@ function generationSet() {
     document.getElementById("generation-state-name").innerHTML = option
 }
 
-function generationGraph(data) {
-    d3.select("#generation-chart").selectAll("*").remove()
-    const width = 928, height = 500;
-    const marginTop = 20, marginRight = 30, marginBottom = 30, marginLeft = 80;
+function capacityTotalsSet() {
+    var options = getOptions("capacity-total-state")
+    
+    d3.csv("Files/gen_capacity_by_state_cleaned.csv", d => ({
+        period: +d.period,
+        state: d.stateId,
+        total: +d.ALL
+    })).then( (data) => {
+        var cleanedData = data.filter((d) => options.includes(d.state))
+        data.forEach(element => {
+            if(options.includes(element.state)) {
+                cleanedData.push(element)
+            }
+        })
+        console.log()
 
-    data = [...data].sort((a, b) => a.period - b.period);
 
-    const x = d3.scaleLinear(d3.extent(data, d => d.period), [marginLeft, width - marginRight]);
-    const y = d3.scaleLinear([0, d3.max(data, d => d.total)], [height - marginBottom, marginTop]);
+        capacityTotalGraph(cleanedData)
+    })
 
-    const line = d3.line()
-        .x(d => x(d.period))
-        .y(d => y(d.total));
-
-    const svg = d3.select("#generation-chart")
-        .append("svg")
-        .attr("viewBox", [0, 0, width, height])
-        .attr("width", width)
-        .attr("height", height)
-        .attr("style", "max-width: 100%; height: auto; font: 10px sans-serif;")
-        .style("-webkit-tap-highlight-color", "transparent")
-        .style("overflow", "visible")
-        .on("pointerenter pointermove", pointermoved)
-        .on("pointerleave", pointerleft)
-        .on("touchstart", event => event.preventDefault());
-
-    svg.append("g")
-        .attr("transform", `translate(0,${height - marginBottom})`)
-        .call(d3.axisBottom(x).ticks(width / 80).tickFormat(d3.format("d")).tickSizeOuter(0));
-
-    svg.append("g")
-        .attr("transform", `translate(${marginLeft},0)`)
-        .call(d3.axisLeft(y).ticks(height / 40))
-        .call(g => g.select(".domain").remove())
-        .call(g => g.selectAll(".tick line").clone()
-            .attr("x2", width - marginLeft - marginRight)
-            .attr("stroke-opacity", 0.1))
-        .call(g => g.append("text")
-            .attr("x", -marginLeft)
-            .attr("y", 10)
-            .attr("fill", "currentColor")
-            .attr("text-anchor", "start")
-            .text("↑ Total generation"));   // adjust label/units
-
-    svg.append("path")
-        .attr("fill", "none")
-        .attr("stroke", "steelblue")
-        .attr("stroke-width", 1.5)
-        .attr("d", line(data));
-
-    const tooltip = svg.append("g");
-
-    const formatValue = v => v.toLocaleString("en");
-    const formatYear = d3.format("d");
-
-    const bisect = d3.bisector(d => d.period).center;
-
-    function pointermoved(event) {
-        const i = bisect(data, x.invert(d3.pointer(event)[0]));
-        tooltip.style("display", null);
-        tooltip.attr("transform", `translate(${x(data[i].period)},${y(data[i].total)})`);
-
-        const path = tooltip.selectAll("path")
-            .data([,])
-            .join("path")
-            .attr("fill", "white")
-            .attr("stroke", "black");
-
-        const text = tooltip.selectAll("text")
-            .data([,])
-            .join("text")
-            .call(text => text
-                .selectAll("tspan")
-                .data([formatYear(data[i].period), formatValue(data[i].total)])
-                .join("tspan")
-                .attr("x", 0)
-                .attr("y", (_, i) => `${i * 1.1}em`)
-                .attr("font-weight", (_, i) => i ? null : "bold")
-                .text(d => d));
-
-        size(text, path);
-    }
-
-    function pointerleft() {
-        tooltip.style("display", "none");
-    }
-
-    function size(text, path) {
-        const {x, y, width: w, height: h} = text.node().getBBox();
-        text.attr("transform", `translate(${-w / 2},${15 - y})`);
-        path.attr("d", `M${-w / 2 - 10},5H-5l5,-5l5,5H${w / 2 + 10}v${h + 20}h-${w + 20}z`);
-    }
-
-    return svg.node();
+    var strOptions = ""
+    options.forEach((val, index) => {
+        if (index != 0) {
+            strOptions += ", "
+        }
+        strOptions += val
+    })
+    document.getElementById("capacity-total-name").innerHTML = strOptions
 }
 
 function emissionTotalsSet() {
@@ -162,7 +100,6 @@ function emissionTotalsSet() {
                 cleanedData.push(element)
             }
         });
-        console.log(cleanedData)
         
         emissionTotalGraph(cleanedData)
     })
@@ -179,23 +116,76 @@ function emissionTotalsSet() {
     document.getElementById("emission-states-name").innerHTML = strOptionsState
 }
 
+function emissionFuelSet() {
+    var optionState = getOptions("emission-fuel-state")
+    var optionPollute = getOptions("emission-fuel-pollute")
+    var optionTypes = getOptions("emission-fuel-type")
+    d3.csv("Files/emissions_by_state_cleaned.csv", d => ({
+        period: +d.period,
+        state:d.stateid,
+        pollutant:d.pollutant,
+        Coal: +d.Coal,
+        "Natural Gas": +d.Gas,
+        Petroleum: +d.Petroleum,
+        Other: +d.Other,
+        Total: +d.Total
+    })).then( (data) => {
+        var cleanedData = []
+        data.forEach(element => {
+            if (optionState == element.state && optionPollute == element.pollutant) {
+                cleanedData.push(element)
+            }
+        });
+        emissionFuelGraph(optionState, cleanedData, optionTypes)
+    })
+}
+
+function capacityTotalGraph(myData) {
+    const byState = d3.group(myData, d => d.state);
+
+    const traces = [];
+    for (const [state, rows] of byState) {
+        rows.sort((a, b) => a.period - b.period);
+        traces.push({
+            x: rows.map(d => d.period),
+            y: rows.map(d => d.total),
+            type: 'scatter',
+            mode: 'lines',
+            name: state
+        });
+    }
+
+    if (!traces.length) {
+        Plotly.purge('capacity-total-chart');
+        return;
+    }
+
+    Plotly.newPlot('capacity-total-chart', traces, {
+        // title: { text: 'Total by State' },
+        xaxis: { title: { text: 'Year' }, tickformat: 'd' },
+        yaxis: { title: { text: 'Total' }, rangemode: 'tozero', type: 'log' },
+        hovermode: 'x unified',
+        margin: { t: 60, r: 20, b: 50, l: 70 },
+        height: 450
+    }, { responsive: true });
+}
+
+// Create graphs
 const palette = d3.schemeTableau10;
-const stateColors = {};
+const stateColorsEmissions = {};
 
 function stateColor(state) {
-    if (!stateColors[state]) {
-        const used = Object.keys(stateColors).length;
-        stateColors[state] = palette[used % palette.length];
+    if (!stateColorsEmissions[state]) {
+        const used = Object.keys(stateColorsEmissions).length;
+        stateColorsEmissions[state] = palette[used % palette.length];
     }
-    return stateColors[state];
+    return stateColorsEmissions[state];
 }
 
 function emissionTotalGraph(myData) {
     const pollutants = [...new Set(myData.map(d => d.pollutant))];
-    console.log(pollutants)
     const grouped = d3.group(myData, d => d.pollutant, d => d.state);
-    console.log(grouped)
-
+    
     const traces = [];
     pollutants.forEach((pollutant, i) => {
         const axisNum = i + 1;                       // 1, 2, 3...
@@ -238,30 +228,6 @@ function emissionTotalGraph(myData) {
     });
 
     Plotly.newPlot('emission-states-chart', traces, layout, { responsive: true });   
-}
-
-function emissionFuelSet() {
-    var optionState = getOptions("emission-fuel-state")
-    var optionPollute = getOptions("emission-fuel-pollute")
-    var optionTypes = getOptions("emission-fuel-type")
-    d3.csv("Files/emissions_by_state_cleaned.csv", d => ({
-        period: +d.period,
-        state:d.stateid,
-        pollutant:d.pollutant,
-        Coal: +d.Coal,
-        "Natural Gas": +d.Gas,
-        Petroleum: +d.Petroleum,
-        Other: +d.Other,
-        Total: +d.Total
-    })).then( (data) => {
-        var cleanedData = []
-        data.forEach(element => {
-            if (optionState == element.state && optionPollute == element.pollutant) {
-                cleanedData.push(element)
-            }
-        });
-        emissionFuelGraph(optionState, cleanedData, optionTypes)
-    })
 }
 
 function emissionFuelGraph(state, rawData, sources) {
@@ -393,6 +359,102 @@ function emissionFuelGraph(state, rawData, sources) {
 
     function pointerleft() {
         tooltip.style("display", "none");
+    }
+
+    return svg.node();
+}
+
+function generationGraph(data) {
+    d3.select("#generation-chart").selectAll("*").remove()
+    const width = 928, height = 500;
+    const marginTop = 20, marginRight = 30, marginBottom = 30, marginLeft = 80;
+
+    data = [...data].sort((a, b) => a.period - b.period);
+
+    const x = d3.scaleLinear(d3.extent(data, d => d.period), [marginLeft, width - marginRight]);
+    const y = d3.scaleLinear([0, d3.max(data, d => d.total)], [height - marginBottom, marginTop]);
+
+    const line = d3.line()
+        .x(d => x(d.period))
+        .y(d => y(d.total));
+
+    const svg = d3.select("#generation-chart")
+        .append("svg")
+        .attr("viewBox", [0, 0, width, height])
+        .attr("width", width)
+        .attr("height", height)
+        .attr("style", "max-width: 100%; height: auto; font: 10px sans-serif;")
+        .style("-webkit-tap-highlight-color", "transparent")
+        .style("overflow", "visible")
+        .on("pointerenter pointermove", pointermoved)
+        .on("pointerleave", pointerleft)
+        .on("touchstart", event => event.preventDefault());
+
+    svg.append("g")
+        .attr("transform", `translate(0,${height - marginBottom})`)
+        .call(d3.axisBottom(x).ticks(width / 80).tickFormat(d3.format("d")).tickSizeOuter(0));
+
+    svg.append("g")
+        .attr("transform", `translate(${marginLeft},0)`)
+        .call(d3.axisLeft(y).ticks(height / 40))
+        .call(g => g.select(".domain").remove())
+        .call(g => g.selectAll(".tick line").clone()
+            .attr("x2", width - marginLeft - marginRight)
+            .attr("stroke-opacity", 0.1))
+        .call(g => g.append("text")
+            .attr("x", -marginLeft)
+            .attr("y", 10)
+            .attr("fill", "currentColor")
+            .attr("text-anchor", "start")
+            .text("↑ Total generation"));   // adjust label/units
+
+    svg.append("path")
+        .attr("fill", "none")
+        .attr("stroke", "steelblue")
+        .attr("stroke-width", 1.5)
+        .attr("d", line(data));
+
+    const tooltip = svg.append("g");
+
+    const formatValue = v => v.toLocaleString("en");
+    const formatYear = d3.format("d");
+
+    const bisect = d3.bisector(d => d.period).center;
+
+    function pointermoved(event) {
+        const i = bisect(data, x.invert(d3.pointer(event)[0]));
+        tooltip.style("display", null);
+        tooltip.attr("transform", `translate(${x(data[i].period)},${y(data[i].total)})`);
+
+        const path = tooltip.selectAll("path")
+            .data([,])
+            .join("path")
+            .attr("fill", "white")
+            .attr("stroke", "black");
+
+        const text = tooltip.selectAll("text")
+            .data([,])
+            .join("text")
+            .call(text => text
+                .selectAll("tspan")
+                .data([formatYear(data[i].period), formatValue(data[i].total)])
+                .join("tspan")
+                .attr("x", 0)
+                .attr("y", (_, i) => `${i * 1.1}em`)
+                .attr("font-weight", (_, i) => i ? null : "bold")
+                .text(d => d));
+
+        size(text, path);
+    }
+
+    function pointerleft() {
+        tooltip.style("display", "none");
+    }
+
+    function size(text, path) {
+        const {x, y, width: w, height: h} = text.node().getBBox();
+        text.attr("transform", `translate(${-w / 2},${15 - y})`);
+        path.attr("d", `M${-w / 2 - 10},5H-5l5,-5l5,5H${w / 2 + 10}v${h + 20}h-${w + 20}z`);
     }
 
     return svg.node();
