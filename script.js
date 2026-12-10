@@ -1,5 +1,6 @@
 var dropdowns = {}
-const dropdownKeys = ["generation-state", "emission-states", "emission-types", "emission-fuel-state", "emission-fuel-type", "emission-fuel-pollute", "capacity-total-state"]
+const dropdownKeys = ["generation-state", "emission-states", "emission-types", "emission-fuel-state", "emission-fuel-type", "emission-fuel-pollute", "capacity-total-state", "capacity-fuel-state"]
+var breakdown = false
 
 window.addEventListener("load", (event) => {
     dropdownKeys.forEach((value) => {
@@ -15,6 +16,12 @@ window.addEventListener("load", (event) => {
 
     document.getElementById("capacity-total-state").addEventListener("change", capacityTotalsSet)
 
+    document.getElementById("capacity-fuel-state").addEventListener("change", capacityFuelSet)
+    document.getElementById("capacity-fuel-breakdown").addEventListener("change", () => {
+        breakdown = !breakdown
+        capacityFuelSet()
+    })
+
     document.getElementById("emission-states").addEventListener("change", emissionTotalsSet)
     document.getElementById("emission-types").addEventListener("change", emissionTotalsSet)
 
@@ -29,6 +36,7 @@ function setInitial() {
     emissionTotalsSet()
     emissionFuelSet()
     capacityTotalsSet()
+    capacityFuelSet()
 }
 
 function getOptions(id){
@@ -64,15 +72,13 @@ function capacityTotalsSet() {
         total: +d.ALL
     })).then( (data) => {
         var cleanedData = data.filter((d) => options.includes(d.state))
-        data.forEach(element => {
-            if(options.includes(element.state)) {
-                cleanedData.push(element)
-            }
-        })
-        console.log()
 
-
-        capacityTotalGraph(cleanedData)
+        var log = false
+        if (options.includes('US') && options.length > 1) {
+            log = true
+        }
+        
+        capacityTotalGraph(cleanedData, log)
     })
 
     var strOptions = ""
@@ -83,6 +89,50 @@ function capacityTotalsSet() {
         strOptions += val
     })
     document.getElementById("capacity-total-name").innerHTML = strOptions
+}
+
+function capacityFuelSet() {
+    var option = getOptions("capacity-fuel-state")
+    
+    d3.csv("Files/gen_capacity_by_state_percentage.csv", d => ({
+        period: +d.period,
+        state: d.stateId,
+        Battery: +d.BAT,
+        Coal: +d.COL,
+        Geothermal: +d.GEO,
+        "Pumped Storage": +d.HPS,
+        Hydroelectric: +d.HYC,
+        "Natural Gas": +d.NG,
+        "Natural Gas - CC": +d.NGCC,
+        "Natural Gas - GT": +d.NGGT,
+        "Natural Gas - IC": +d.NGIC,
+        "Natural Gas - OTH": +d.NGOTH,
+        "Natural Gas - ST": +d.NGST,
+        "Nuclear": +d.NUC,
+        "Other Biomass": +d.OBM,
+        "Other Gas": +d.OOG,
+        Other: +d.OT,
+        Petroleum: +d.PET,
+        "Petroleum - GT": +d.PETGT,
+        "Petroleum - IC": +d.PETIC,
+        "Petroleum - OTH": +d.PETOTH,
+        "Petroleum - ST": +d.PETST,
+        Solar: +d.SOL,
+        "Solar - PV": +d.SOLPV,
+        "Solar - TH": +d.SOLTH,
+        Wind: +d.WND,
+        Wood: +d.WOO
+    })).then( (data) => {
+        var cleanedData = data.filter((d) => option == d.state)
+
+        // If it is broken down, remove the totals. If it is not broken down, remove the non-total columns
+        var remove = breakdown ? ["Natural Gas", "Petroleum", "Solar"] : ["Natural Gas - CC", "Natural Gas - GT", "Natural Gas - IC", "Natural Gas - OTH", "Natural Gas - ST", "Petroleum - GT", "Petroleum - IC", "Petroleum - OTH", "Petroleum - ST", "Solar - PV", "Solar - TH"]
+        cleanedData = cleanedData.map(obj => Object.fromEntries(Object.entries(obj).filter(([key]) => !remove.includes(key))))
+
+        capacityFuelGraph(cleanedData)
+    })
+
+    document.getElementById("capacity-fuel-name").innerHTML = option
 }
 
 function emissionTotalsSet() {
@@ -140,9 +190,9 @@ function emissionFuelSet() {
     })
 }
 
-function capacityTotalGraph(myData) {
+function capacityTotalGraph(myData, isLog) {
     const byState = d3.group(myData, d => d.state);
-
+    
     const traces = [];
     for (const [state, rows] of byState) {
         rows.sort((a, b) => a.period - b.period);
@@ -161,13 +211,48 @@ function capacityTotalGraph(myData) {
     }
 
     Plotly.newPlot('capacity-total-chart', traces, {
-        // title: { text: 'Total by State' },
         xaxis: { title: { text: 'Year' }, tickformat: 'd' },
-        yaxis: { title: { text: 'Total' }, rangemode: 'tozero', type: 'log' },
+        yaxis: isLog
+            ? { title: { text: 'Total (log scale)' }, type: 'log' }
+            : { title: { text: 'Total' }, type: 'linear', rangemode: 'tozero' },
         hovermode: 'x unified',
         margin: { t: 60, r: 20, b: 50, l: 70 },
         height: 450
     }, { responsive: true });
+}
+
+function capacityFuelGraph(data) {
+    const container = 'capacity-fuel-chart';
+    if (!data.length) { Plotly.purge(container); return; }
+
+    const rows = [...data].sort((a, b) => a.period - b.period);
+
+    // every column except period and state
+    const keys = Object.keys(rows[0])
+        .filter(k => k !== 'period' && k !== 'state')
+        .filter(k => rows.some(d => d[k] > 0));
+    const x = rows.map(d => d.period);
+
+    const traces = keys.map(k => ({
+        x,
+        y: rows.map(d => d[k]),
+        type: 'scatter',
+        mode: 'lines+markers',   // a marker at every year
+        stackgroup: 'one',
+        groupnorm: 'percent',
+        name: k,
+        marker: { size: 5 },
+        line: { width: 1 }
+    }));
+
+    Plotly.newPlot(container, traces, {
+        xaxis: { title: { text: 'Year' }, dtick: 1, tickformat: 'd' },
+        yaxis: { rangemode: 'tozero', range: [0,100], ticksuffix: '%' },
+        hovermode: 'x unified',
+        legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.2, yanchor: 'top' },
+        margin: { t: 40, r: 20, b: 130, l: 70 },
+        height: 600
+    }, { responsive: true, displaylogo: false });
 }
 
 // Create graphs
@@ -229,6 +314,37 @@ function emissionTotalGraph(myData) {
 
     Plotly.newPlot('emission-states-chart', traces, layout, { responsive: true });   
 }
+
+// function capacityFuelGraph(data) {
+//     const container = 'capacity-fuel-chart';
+//     if (!data.length) { Plotly.purge(container); return; }
+
+//     rows = [...data].sort((a, b) => a.period - b.period);
+
+//     // every column except period and state
+//     const keys = Object.keys(rows[0]).filter(k => k !== 'period' && k !== 'state');
+//     const x = rows.map(d => d.period);
+
+//     const traces = keys.map(k => ({
+//         x,
+//         y: rows.map(d => d[k]),
+//         type: 'scatter',
+//         mode: 'lines+markers',   // a marker at every year
+//         stackgroup: 'one',
+//         name: k,
+//         marker: { size: 5 },
+//         line: { width: 1 }
+//     }));
+
+//     Plotly.newPlot(container, traces, {
+//         xaxis: { title: { text: 'Year' }, dtick: 1, tickformat: 'd' },
+//         yaxis: { rangemode: 'tozero' },
+//         hovermode: 'x unified',
+//         legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.2, yanchor: 'top' },
+//         margin: { t: 40, r: 20, b: 90, l: 70 },
+//         height: 450
+//     }, { responsive: true, displaylogo: false });
+// }
 
 function emissionFuelGraph(state, rawData, sources) {
     d3.select("#emission-fuel-chart").selectAll("*").remove()
