@@ -101,15 +101,6 @@
             <p>Note: The units of megawatthours is not normalized, so direct comparisons across states may not be useful</p>
         </section>
         
-        <!-- <div>
-            <h2>Installed Capacity by Technology by State</h2>
-        </div> -->
-        <!-- <div id="capacity">
-            <h2>Total Capacity by State</h2>
-        </div>
-        <div>
-            <h2>Capacity Percentage by State</h2>
-        </div> -->
         <section class="card" id="capacity-total">
             <h2>Total Generation Capacity by State</h2>
             <label for="capacity-total-state">Select a state:</label>
@@ -234,6 +225,30 @@
             <h3 style="text-align:center"><span id="capacity-fuel-name"></span> Generation Capacity by Fuel Type from 1990-2025 (megawatts)</h3>
             <div id="capacity-fuel-chart" class="chart"></div>
             <p>[Description and implications]</p>
+            <p>Definition of units:</p>
+            <ul>
+                <li>Battery: They store energy produced by plants, rather than being consumed immediately (<a class="ref" href="https://cleanpower.org/facts/clean-energy-storage/" target="_blank" rel="noopener noreferrer">American Clean Power</a>).</li>
+                <li>Coal: </li>
+                <li>Geothermal: </li>
+                <li>Pumped Storage: </li>
+                <li>Hydroelectric: </li>
+                <li>Natural Gas: </li>
+                <li>Nuclear: </li>
+                <li>Other Biomass: </li>
+                <li>Other Gas: </li>
+                <li>Petroleum: </li>
+                <li>Solar: </li>
+                <li>Wind: </li>
+                <li>Wood: </li>
+            </ul>
+            <p>Subcategories:</p>
+            <ul>
+                <li>CC: Stands for combined cycle, and is used with Natural Gas energy generation. It includes one Brayton and one Rankine cycle; natural gas burns with air to produce hot gas of CO2, H2O and other by-products, which then expands in the gas turbine (<a class="ref" href="https://www.sciencedirect.com/topics/engineering/natural-gas-combined-cycle" target="_blank" rel="noopener noreferrer">ScienceDirect</a>).</li>
+                <li>GT: Stands for gas turbine, and is used in Natural Gas and Petroleum energy generation. They are used to drive electrical generators, compressors, and pumps (<a class="ref" href="https://www.petroleumacronyms.com/glossary/gt" target="_blank" rel="noopener noreferrer">Petroleum Acronyms</a>).</li>
+                <li>IC: Stands for internal combustine engine, and is used in Natural Gas and Petroleum energy generation. </li>
+                <li>OTH: Stands for other, and is used in Natural Gas and Petroluem energy generation. It indicates another method of energy generation not specified.</li>
+                <li>ST: Stands for steam turbine, and is used in Natural Gas and Petroluem energy generation.</li>
+            </ul>
         </section>
 
         <section class="card" id="emission-total">
