@@ -315,37 +315,6 @@ function emissionTotalGraph(myData) {
     Plotly.newPlot('emission-states-chart', traces, layout, { responsive: true });   
 }
 
-// function capacityFuelGraph(data) {
-//     const container = 'capacity-fuel-chart';
-//     if (!data.length) { Plotly.purge(container); return; }
-
-//     rows = [...data].sort((a, b) => a.period - b.period);
-
-//     // every column except period and state
-//     const keys = Object.keys(rows[0]).filter(k => k !== 'period' && k !== 'state');
-//     const x = rows.map(d => d.period);
-
-//     const traces = keys.map(k => ({
-//         x,
-//         y: rows.map(d => d[k]),
-//         type: 'scatter',
-//         mode: 'lines+markers',   // a marker at every year
-//         stackgroup: 'one',
-//         name: k,
-//         marker: { size: 5 },
-//         line: { width: 1 }
-//     }));
-
-//     Plotly.newPlot(container, traces, {
-//         xaxis: { title: { text: 'Year' }, dtick: 1, tickformat: 'd' },
-//         yaxis: { rangemode: 'tozero' },
-//         hovermode: 'x unified',
-//         legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.2, yanchor: 'top' },
-//         margin: { t: 40, r: 20, b: 90, l: 70 },
-//         height: 450
-//     }, { responsive: true, displaylogo: false });
-// }
-
 function emissionFuelGraph(state, rawData, sources) {
     d3.select("#emission-fuel-chart").selectAll("*").remove()
     

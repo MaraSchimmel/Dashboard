@@ -98,7 +98,7 @@
             <h3 style="text-align:center"><span id="generation-state-name"></span> Total Energy Generation from 1990-2025 (megawatthours)</h3>
             <div id="generation-chart" class="chart"></div>
             <p>Energy geneation slowly increased over time across the entire United States. In some states, such as Utah, it fluctuates more, while states like South Dakota more than double their energy output. On its own, just looking at the total across the US does not tell us much, but specific states can be analyzed in conjunction with emission data.</p>
-            <p>Note: The units of megawatthours is not normalized, so direct comparisons across states may not be useful</p>
+            <p>Note: The units of megawatthours is not normalized, so direct comparisons across states may not be useful.</p>
         </section>
         
         <section class="card" id="capacity-total">
@@ -160,7 +160,7 @@
             </select>
             <h3 style="text-align:center"><span id="capacity-total-name"></span> Total Energy Generation Capacity  from 1990-2025 (megawatts)</h3>
             <div id="capacity-total-chart" class="chart"></div>
-            <p>[Description and implications]</p>
+            <p>This graph shows the total energy capacity over time, sorted by state. Energy capacity and generation are not the same, as capacity can be underutilized without knowing, given generation data is not seperated by fuel type. You can compare states directly by selecting from the dropdown box above. Most states tend to trend in the positive, or stay the same. It is important to note these units are not normalized, but multiple selections are added for convenience when viewing comporable states. In addition, the y-axis is automatically log scale when comparing the United States to other states, and turned linear once the US is removed from selected options.</p>
         </section>
 
         <section class="card" id="capacity-fuel">
@@ -224,22 +224,22 @@
             <input type="checkbox" id="capacity-fuel-breakdown" name="capacity-fuel-breakdown">
             <h3 style="text-align:center"><span id="capacity-fuel-name"></span> Generation Capacity by Fuel Type from 1990-2025 (megawatts)</h3>
             <div id="capacity-fuel-chart" class="chart"></div>
-            <p>[Description and implications]</p>
+            <p>This graph displays the proportion of generation capacity by source. For the categories of Natural Gas, Petroleum, and Solar, the checkbox can be used to switch between specific types of sources (eg. Natural Gas vs Natural Gas - CC) on the graph. The overall trend of the graph is a decrease in coal capacity, and larger share of natural gas and renewable resources.</p>
             <p>Definition of units:</p>
             <ul>
                 <li>Battery: They store energy produced by plants, rather than being consumed immediately (<a class="ref" href="https://cleanpower.org/facts/clean-energy-storage/" target="_blank" rel="noopener noreferrer">American Clean Power</a>).</li>
-                <li>Coal: </li>
-                <li>Geothermal: </li>
-                <li>Pumped Storage: </li>
-                <li>Hydroelectric: </li>
-                <li>Natural Gas: </li>
-                <li>Nuclear: </li>
-                <li>Other Biomass: </li>
-                <li>Other Gas: </li>
-                <li>Petroleum: </li>
-                <li>Solar: </li>
-                <li>Wind: </li>
-                <li>Wood: </li>
+                <li>Coal: Coal-fired power plants burn coal to make steam and the steam turns turbines (machines for generating rotary mechanical power) to generate electricity (<a class="ref" href="https://www.eia.gov/energyexplained/coal/use-of-coal.php" target="_blank" rel="noopener noreferrer">eia</a>).</li>
+                <li>Geothermal: Geothermal energy is the heat produced deep in Earth's core. It can be used as a clean renewable energy source year round (<a class="ref" href="https://education.nationalgeographic.org/resource/geothermal-energy/" target="_blank" rel="noopener noreferrer">National Geographic</a>).</li>
+                <li>Pumped Storage: Pumped storage hydropower (PSH) is a type of hydroelectric energy storage. It is a configuration of two water reservoirs at different elevations that can generate power as water moves down from one to the other (discharge), passing through a turbine (<a class="ref" href="https://www.energy.gov/cmei/water/pumped-storage-hydropower" target="_blank" rel="noopener noreferrer">U.S. Department of Energy</a>).</li>
+                <li>Hydroelectric: Hydropower uses the natural flow of moving water to generate electricity (<a class="ref" href="https://www.energy.gov/cmei/water/hydropower-basics" target="_blank" rel="noopener noreferrer">U.S. Department of Energy</a>).</li>
+                <li>Natural Gas: Natural gas power plants generate electricity by burning fuel to create high-temperature gases or steam that spin a turbine. The turbine drives a generator, converting mechanical energy into electricity (<a class="ref" href="https://www.yesenergy.com/blog/how-do-natural-gas-power-plants-work" target="_blank" rel="noopener noreferrer">Yes Energy</a>).</li>
+                <li>Nuclear: Inside nuclear power plants, nuclear reactors and their equipment contain and control the chain reactions, most commonly fuelled by uranium-235, to produce heat through fission. The heat warms the reactor’s cooling agent, typically water, to produce steam. The steam is then channelled to spin turbines, activating an electric generator to create low-carbon electricity (<a class="ref" href="https://www.iaea.org/newscenter/news/what-is-nuclear-energy-the-science-of-nuclear-power" target="_blank" rel="noopener noreferrer">IAEA</a>).</li>
+                <li>Other Biomass: Biomass is rich in hydrogen, which can be chemically extracted and used to generate power (<a class="ref" href="https://education.nationalgeographic.org/resource/biomass-energy/" target="_blank" rel="noopener noreferrer">National Geographic</a>).</li>
+                <li>Other Gas: Includes manufactured gas, coke-oven gas, blast-furnace gas, and refinery gas. Manufactured gas is obtained by distillation of coal, by the thermal decomposition of oil, or by the reaction of steam passing through a bed of heated coal or coke.</li>
+                <li>Petroleum: A fossil fuel made of crude oil and refined before being burned for energy (<a class="ref" href="https://www.ebsco.com/research-starters/power-and-energy/fossil-fuel-power-plants/" target="_blank" rel="noopener noreferrer">EBSCO</a>).</li>
+                <li>Solar: Solar technologies capture radiation from the sun using photovoltaics (PV) and concentrating solar-thermal power (CSP) (<a class="ref" href="https://www.energy.gov/cmei/systems/how-does-solar-energy-work" target="_blank" rel="noopener noreferrer">U.S. Department of Energy</a>).</li>
+                <li>Wind: Converts the kinetic energy of air in motion into electricity. In modern wind turbines, wind rotates the rotor blades, which convert kinetic energy into rotational energy (<a class="ref" href="https://www.irena.org/Energy-Transition/Technology/Wind-energy" target="_blank" rel="noopener noreferrer">Intenational Renewable Energy Agency</a>).</li>
+                <li>Wood: Encompasses various forms of biomass, including firewood, charcoal, wood chips, pellets, and sawdust, produced by burning its products (<a class="ref" href="https://www.ebsco.com/research-starters/environmental-sciences/wood-energy/" target="_blank" rel="noopener noreferrer">EBSCO</a>).</li>
             </ul>
             <p>Subcategories:</p>
             <ul>
@@ -402,48 +402,8 @@
             <p>States are more efficient when they can generate more from renewable and emission friendly resources. This can be displayed best by comparing Vermont and Wyoming. Wyoming consistently has a CO2 emission rate of at least 1623, with most of its emissions coming from coal. In comparison, Vermont has most of its emissions come from Petroleum, but only has a rate of 1.1 at most. This is because it gets the rest of its energy from renewable resources, making it a more environmentally friendly state. </p>
         </section> -->
     </main>
-    
-    
-    
 
-
-    <!-- State-total generation from 1990-2025
-State-level installed capacity by technology
-State-level CO2, NOx, and SO2 emissions from 1990-2025
-Emissions by fuel category
-Changes over time and comparisons among states
- -->
-
-    <!-- Useful terms: -->
-     <!-- Each unit meaning -->
-
-    <!-- present -->
-    <!-- Selection box by state (can multiple select) -->
-    <!-- Time series generation for each state -->
-     <!-- Description of what it means (units and implications)-->
-    <!-- Explain not normalized across different states -->
-
-    <!-- After presentation -->
-    <!-- State selection (can select multiple)-->
-     <!-- Time series for total capacity-->
-    <!-- select by state -->
-    <!-- proportions over time for capacity -->
-     
-
-    <!-- Present -->
-    <!-- By state level -->
-    <!-- Selection box by state (can select multiple) -->
-     <!-- Time series by by state for emissions (totals with legend can select multiple)-->
-    <!-- What does each emission type indicate? -->
-     <!-- Units explainedlbs per mwh -->
-
-     <!-- present -->
-     <!-- by fuel category -->
-     <!-- Selection box by type -->
-    <!-- Selection box by state -->
-     <!-- Conversion between short-tons to metric tons math -->
-      <!-- by short tons -->
-    <script type="text/javascript" src="script.js"></script> 
+        <script type="text/javascript" src="script.js"></script> 
 
   </body>
 </html>
