@@ -19,7 +19,7 @@
         <a href="#capacity-fuel">Generation Capacity by Fuel Type</a>
         <a href="#emission-total">Emission Rate</a>
         <a href="#emission-fuel">Emissions by Fuel Type</a>
-        <!-- <a href="#analysis">Analysis and Conclusion</a>   -->
+        <a href="#analysis">Analysis and Conclusion</a>  
     </nav>
     
     <main class="dash">
@@ -97,7 +97,7 @@
             </select>
             <h3 style="text-align:center"><span id="generation-state-name"></span> Total Energy Generation from 1990-2025 (megawatthours)</h3>
             <div id="generation-chart" class="chart"></div>
-            <p>Energy geneation slowly increased over time across the entire United States. In some states, such as Utah, it fluctuates more, while states like South Dakota more than double their energy output. On its own, just looking at the total across the US does not tell us much, but specific states can be analyzed in conjunction with emission data.</p>
+            <p>Energy geneation slowly increased over time across the entire United States. In some states, such as Utah, it fluctuates more, while states like South Dakota more than double their energy output. On its own, just looking at the total across the US does not tell us much, but specific states can be analyzed in conjunction with emission data. As an additonal note, the generation data cannot be broken down by data source, so direct comparisons across emissions are unfortunately not possible.</p>
             <p>Note: The units of megawatthours is not normalized, so direct comparisons across states may not be useful.</p>
         </section>
         
@@ -397,10 +397,23 @@
             
         </section>
 
-        <!-- <section class="card" id="analysis">
+        <section class="card" id="analysis">
             <h2>Analysis and Conclusion</h2>
             <p>States are more efficient when they can generate more from renewable and emission friendly resources. This can be displayed best by comparing Vermont and Wyoming. Wyoming consistently has a CO2 emission rate of at least 1623, with most of its emissions coming from coal. In comparison, Vermont has most of its emissions come from Petroleum, but only has a rate of 1.1 at most. This is because it gets the rest of its energy from renewable resources, making it a more environmentally friendly state. </p>
-        </section> -->
+            <h3>Main conclusions:</h3>
+            <ul>
+                <li>Natural gas has increased substantially from 1990 to 2025, while coal capacity has declined. In addition, wind and solar capacity have expanded into a major component of installed capacity. All of this points to changes in nameplate capacity of these sources. </li>
+                <li>CO2 emissions from coal have declined by about 52%, while emissions from natural gas have increased by about 241% from 1990 to 2025.</li>
+                <li>Installed solar and wind capacity is concentrated in a limited group of states, specifically Texas and several central, western, and southeastern states.</li>
+            </ul>
+            <h3>Limitations:</h3>
+            <ul>
+                <li>Generation data does not seperate by fuel type, so direct comparisons across energy generation and emissions are not possible with the current data.</li>
+                <li>Generation capacity does not directly indicate energy generation, as capacity can be underutilized. This means generation capacity cannot be used as a pure placeholder against emissions.</li>
+                <li>We did not gather data on state populations, so totals cannot be normalized to population counts for direct comparison.</li>
+            </ul>
+            
+        </section>
     </main>
 
         <script type="text/javascript" src="script.js"></script> 
